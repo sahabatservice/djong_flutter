@@ -97,6 +97,9 @@ class DjongSocket {
         HttpHeaders.authorizationHeader: 'Bearer ${client.token}',
       if (headers != null) ...headers,
     };
+    for (final entry in mergedHeaders.entries) {
+      DjongClient.validateHeader(entry.key, entry.value.toString());
+    }
 
     return DjongSocket(
       wsUri,

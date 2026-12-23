@@ -260,19 +260,21 @@ class DjongLiveStream {
       request.headers.set(HttpHeaders.cacheControlHeader, 'no-cache');
 
       for (final entry in client.config.defaultHeaders.entries) {
+        DjongClient.validateHeader(entry.key, entry.value);
         request.headers.set(entry.key, entry.value);
       }
       if (client.token != null) {
-        request.headers.set(
-          HttpHeaders.authorizationHeader,
-          'Bearer ${client.token}',
-        );
+        final authValue = 'Bearer ${client.token}';
+        DjongClient.validateHeader(HttpHeaders.authorizationHeader, authValue);
+        request.headers.set(HttpHeaders.authorizationHeader, authValue);
       }
       if (_lastEventId != null && _lastEventId!.isNotEmpty) {
+        DjongClient.validateHeader('Last-Event-ID', _lastEventId!);
         request.headers.set('Last-Event-ID', _lastEventId!);
       }
       if (headers != null) {
         for (final entry in headers!.entries) {
+          DjongClient.validateHeader(entry.key, entry.value);
           request.headers.set(entry.key, entry.value);
         }
       }

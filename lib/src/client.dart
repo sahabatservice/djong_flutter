@@ -25,9 +25,18 @@ class DjongException implements Exception {
     this.details,
   });
 
-  /// Returns a formatted string representation of this exception.
+  static final RegExp _bearerTokenPattern = RegExp(
+    r'Bearer\s+[A-Za-z0-9._~+/=-]+',
+    caseSensitive: false,
+  );
+
+  /// Returns a formatted string representation of this exception with Bearer tokens redacted.
   @override
   String toString() {
+    final safeMessage = message.replaceAll(
+      _bearerTokenPattern,
+      'Bearer [REDACTED]',
+    );
     final buffer = StringBuffer('DjongException(');
     if (statusCode != null) {
       buffer.write('statusCode: $statusCode, ');
@@ -35,7 +44,7 @@ class DjongException implements Exception {
     if (code != null) {
       buffer.write('code: $code, ');
     }
-    buffer.write('message: $message)');
+    buffer.write('message: $safeMessage)');
     return buffer.toString();
   }
 }
@@ -84,6 +93,25 @@ class DjongClient {
   String? _token;
   Future<String?>? _refreshInFlight;
 
+  /// Validates that an HTTP header [name] and [value] contain no CR, LF, or NUL bytes.
+  static void validateHeader(String name, String value) {
+    if (name.isEmpty ||
+        name.contains('\r') ||
+        name.contains('\n') ||
+        name.contains('\u0000')) {
+      throw ArgumentError.value(name, 'name', 'Invalid HTTP header name');
+    }
+    if (value.contains('\r') ||
+        value.contains('\n') ||
+        value.contains('\u0000')) {
+      throw ArgumentError.value(
+        '[REDACTED]',
+        'value',
+        'HTTP header "$name" contains forbidden control characters',
+      );
+    }
+  }
+
   /// Creates a [DjongClient].
   ///
   /// An optional [httpClient] may be supplied for custom TLS or proxy settings.
@@ -92,17 +120,24 @@ class DjongClient {
     HttpClient? httpClient,
     String? initialToken,
   })  : _httpClient = httpClient ?? HttpClient(),
-        _ownsHttpClient = httpClient == null,
-        _token = initialToken {
+        _ownsHttpClient = httpClient == null {
     _httpClient.connectionTimeout = config.timeout;
+    if (initialToken != null && initialToken.isNotEmpty) {
+      setToken(initialToken);
+    }
   }
 
   /// Current Bearer JWT token, if set.
   String? get token => _token;
 
-  /// Sets or clears the Bearer JWT token.
+  /// Sets or clears the Bearer JWT token after validating against CRLF/NUL injection.
   void setToken(String? token) {
-    _token = (token == null || token.isEmpty) ? null : token;
+    if (token == null || token.isEmpty) {
+      _token = null;
+      return;
+    }
+    validateHeader(HttpHeaders.authorizationHeader, 'Bearer $token');
+    _token = token;
   }
 
   /// Clears the Bearer JWT token.
@@ -141,6 +176,12 @@ class DjongClient {
     Map<String, dynamic>? input,
     Map<String, String>? headers,
   ]) async {
+    if (action.isEmpty ||
+        action.contains('\r') ||
+        action.contains('\n') ||
+        action.contains('\u0000')) {
+      throw ArgumentError.value(action, 'action', 'Invalid RPC action name');
+    }
     final encodedAction = Uri.encodeComponent(action);
     final result = await request(
       'POST',
@@ -304,13 +345,17 @@ class DjongClient {
 
     req.headers.set(HttpHeaders.acceptHeader, 'application/json');
     for (final entry in config.defaultHeaders.entries) {
+      validateHeader(entry.key, entry.value);
       req.headers.set(entry.key, entry.value);
     }
     if (_token != null) {
-      req.headers.set(HttpHeaders.authorizationHeader, 'Bearer $_token');
+      final authValue = 'Bearer $_token';
+      validateHeader(HttpHeaders.authorizationHeader, authValue);
+      req.headers.set(HttpHeaders.authorizationHeader, authValue);
     }
     if (headers != null) {
       for (final entry in headers.entries) {
+        validateHeader(entry.key, entry.value);
         req.headers.set(entry.key, entry.value);
       }
     }

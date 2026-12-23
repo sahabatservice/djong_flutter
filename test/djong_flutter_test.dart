@@ -504,4 +504,57 @@ void main() {
       await server.close(force: true);
     });
   });
+
+  group('Client Security Hardening', () {
+    test('rejects CRLF/NUL in tokens, headers, and RPC action names', () async {
+      final client = DjongClient(
+        const DjongConfig(baseUrl: 'http://127.0.0.1:1', maxRetries: 0),
+      );
+
+      expect(
+        () => client.setToken('tok\r\nX-Injected: 1'),
+        throwsArgumentError,
+      );
+      expect(
+        () => DjongClient.validateHeader('X-Test', 'val\r\nEvil: 1'),
+        throwsArgumentError,
+      );
+      expect(
+        () => DjongClient.validateHeader('X-Bad\nName', 'val'),
+        throwsArgumentError,
+      );
+      await expectLater(
+        client.call<dynamic>(''),
+        throwsArgumentError,
+      );
+      await expectLater(
+        client.call<dynamic>('bad\u0000action'),
+        throwsArgumentError,
+      );
+
+      client.close();
+    });
+
+    test('encodes RPC action path traversal segments safely', () {
+      final client = DjongClient(
+        const DjongConfig(baseUrl: 'http://127.0.0.1:8080'),
+      );
+      final encoded = Uri.encodeComponent('../admin/delete');
+      final uri = client.resolveUri('/__djong/rpc/$encoded');
+      expect(uri.path.startsWith('/__djong/rpc/'), isTrue);
+      expect(uri.pathSegments, isNot(contains('admin')));
+      client.close();
+    });
+
+    test('redacts Bearer tokens in DjongException.toString()', () {
+      const exc = DjongException(
+        'Upstream rejected Bearer eyJhbGciOiJIUzI1NiJ9.secret.sig',
+        statusCode: 401,
+        code: 'UNAUTHORIZED',
+      );
+      final text = exc.toString();
+      expect(text, contains('Bearer [REDACTED]'));
+      expect(text, isNot(contains('eyJhbGciOiJIUzI1NiJ9')));
+    });
+  });
 }
