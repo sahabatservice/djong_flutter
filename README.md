@@ -1,5 +1,7 @@
 # djong_flutter
 
+[![pub.dev](https://img.shields.io/pub/v/djong_flutter?style=flat-square&color=0175C2)](https://pub.dev/packages/djong_flutter)
+
 [Bahasa Indonesia](README.id.md)
 
 Zero-dependency Flutter and Dart client for Djong full-stack applications. Built exclusively on `dart:io`, `dart:convert`, `dart:async`, `dart:math`, and Flutter's built-in `foundation` and `widgets` libraries.
@@ -16,7 +18,13 @@ Zero-dependency Flutter and Dart client for Djong full-stack applications. Built
 
 ## Installation
 
-Add `djong_flutter` to your `pubspec.yaml`:
+Install from [pub.dev](https://pub.dev/packages/djong_flutter):
+
+```bash
+flutter pub add djong_flutter
+```
+
+Or add `djong_flutter` to your `pubspec.yaml`:
 
 ```yaml
 dependencies:

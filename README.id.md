@@ -1,5 +1,7 @@
 # djong_flutter
 
+[![pub.dev](https://img.shields.io/pub/v/djong_flutter?style=flat-square&color=0175C2)](https://pub.dev/packages/djong_flutter)
+
 [English](README.md)
 
 Klien Flutter dan Dart tanpa dependensi eksternal untuk aplikasi full-stack Djong. Dibangun sepenuhnya menggunakan `dart:io`, `dart:convert`, `dart:async`, `dart:math`, serta pustaka bawaan Flutter (`foundation` dan `widgets`).
@@ -16,7 +18,13 @@ Klien Flutter dan Dart tanpa dependensi eksternal untuk aplikasi full-stack Djon
 
 ## Instalasi
 
-Tambahkan `djong_flutter` ke dalam `pubspec.yaml`:
+Instal dari [pub.dev](https://pub.dev/packages/djong_flutter):
+
+```bash
+flutter pub add djong_flutter
+```
+
+Atau tambahkan `djong_flutter` ke dalam `pubspec.yaml`:
 
 ```yaml
 dependencies:
