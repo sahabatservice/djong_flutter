@@ -1,0 +1,18 @@
+name: djong_flutter
+description: Zero-dependency Flutter and Dart client for Djong applications with Zero-API RPC, reactive signals, SSE live streams, WebSockets, offline queue, and auth.
+version: 0.1.0
+homepage: https://sahabatservice.github.io/
+repository: https://github.com/sahabatservice/djong_flutter
+issue_tracker: https://github.com/sahabatservice/djong_flutter/issues
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
