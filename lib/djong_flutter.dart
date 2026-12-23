@@ -1,3 +1,4 @@
+/// Official Flutter and Dart SDK for Djong servers.
 library djong_flutter;
 
 export 'src/auth.dart';

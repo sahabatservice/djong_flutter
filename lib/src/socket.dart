@@ -60,6 +60,7 @@ class DjongSocket {
   bool _manualDisconnect = false;
   bool _disposed = false;
 
+  /// Creates a [DjongSocket] targeting [url] with optional heartbeat and reconnect settings.
   DjongSocket(
     this.url, {
     this.headers,
@@ -185,6 +186,7 @@ class DjongSocket {
     await _stateController.close();
   }
 
+  /// Connects the underlying [WebSocket], starts heartbeats, and begins listening for incoming frames.
   Future<void> _openConnection({required bool isReconnect}) async {
     if (_disposed || _manualDisconnect) {
       return;
@@ -234,6 +236,7 @@ class DjongSocket {
     }
   }
 
+  /// Emits incoming frame [data] to [messages] and, when valid JSON object text, to [jsonMessages].
   void _handleMessage(dynamic data) {
     if (!_messagesController.isClosed) {
       _messagesController.add(data);
@@ -250,6 +253,7 @@ class DjongSocket {
     }
   }
 
+  /// Cleans up the closed transport and triggers auto-reconnect when enabled.
   Future<void> _handleDisconnect() async {
     await _closeTransport();
     if (_disposed || _manualDisconnect) {
@@ -262,6 +266,7 @@ class DjongSocket {
     }
   }
 
+  /// Starts the periodic application-level JSON heartbeat timer if [heartbeatPayload] is configured.
   void _startHeartbeat() {
     _heartbeatTimer?.cancel();
     final payload = heartbeatPayload;
@@ -279,6 +284,7 @@ class DjongSocket {
     });
   }
 
+  /// Schedules a reconnect attempt using exponential backoff bounded by [maxReconnectDelay].
   void _scheduleReconnect() {
     if (_disposed || _manualDisconnect) {
       return;
@@ -296,6 +302,7 @@ class DjongSocket {
     });
   }
 
+  /// Stops heartbeats, cancels the socket subscription, and closes the underlying [WebSocket].
   Future<void> _closeTransport([int? code, String? reason]) async {
     _heartbeatTimer?.cancel();
     _heartbeatTimer = null;
@@ -317,6 +324,7 @@ class DjongSocket {
     }
   }
 
+  /// Transitions the socket state to [next] and emits it to [states] listeners.
   void _setState(DjongSocketState next) {
     if (_state == next) {
       return;

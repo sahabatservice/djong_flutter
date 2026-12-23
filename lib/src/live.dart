@@ -28,6 +28,7 @@ class DjongLiveEvent {
   /// Optional server-suggested reconnect delay in milliseconds.
   final int? retry;
 
+  /// Creates a [DjongLiveEvent] with the given [data] and optional SSE metadata.
   const DjongLiveEvent({
     this.event = 'message',
     required this.data,
@@ -47,6 +48,7 @@ class DjongLiveEvent {
     }
   }
 
+  /// Returns a string representation of this Server-Sent Event.
   @override
   String toString() => 'DjongLiveEvent(event: $event, id: $id, data: $data)';
 }
@@ -90,6 +92,7 @@ class DjongLiveStream {
   bool _manualDisconnect = false;
   bool _disposed = false;
 
+  /// Creates a [DjongLiveStream] bound to [client] for consuming Server-Sent Events.
   DjongLiveStream(
     this.client, {
     this.path = '/__djong/live',
@@ -235,6 +238,7 @@ class DjongLiveStream {
     }
   }
 
+  /// Opens an HTTP SSE connection and begins streaming parsed events.
   Future<void> _openConnection({required bool isReconnect}) async {
     if (_disposed || _manualDisconnect) {
       return;
@@ -321,6 +325,7 @@ class DjongLiveStream {
     }
   }
 
+  /// Consumes parsed events from [stream], updating resume metadata and scheduling reconnects on termination.
   Future<void> _consumeParsedEvents(Stream<DjongLiveEvent> stream) async {
     try {
       await for (final event in stream) {
@@ -348,6 +353,7 @@ class DjongLiveStream {
     }
   }
 
+  /// Schedules an automatic reconnect attempt using exponential backoff.
   void _scheduleReconnect() {
     if (_disposed || _manualDisconnect) {
       return;
@@ -364,6 +370,7 @@ class DjongLiveStream {
     });
   }
 
+  /// Cancels the active line subscription and closes the underlying HTTP client.
   Future<void> _closeTransport() async {
     final sub = _lineSubscription;
     _lineSubscription = null;
@@ -375,6 +382,7 @@ class DjongLiveStream {
     client?.close(force: true);
   }
 
+  /// Transitions the connection state to [next] and emits it to [states] listeners.
   void _setState(DjongLiveConnectionState next) {
     if (_state == next) {
       return;

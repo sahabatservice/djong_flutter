@@ -21,6 +21,7 @@ class DjongQueuedMutation {
   /// Number of failed flush attempts so far.
   final int attempts;
 
+  /// Creates a [DjongQueuedMutation] record for offline RPC persistence.
   const DjongQueuedMutation({
     required this.id,
     required this.action,
@@ -82,16 +83,19 @@ abstract class DjongQueueStorage {
 class MemoryQueueStorage implements DjongQueueStorage {
   List<DjongQueuedMutation> _items = <DjongQueuedMutation>[];
 
+  /// Loads a copy of all queued mutations currently stored in memory.
   @override
   Future<List<DjongQueuedMutation>> load() async {
     return List<DjongQueuedMutation>.from(_items);
   }
 
+  /// Replaces the in-memory queue with a copy of [items].
   @override
   Future<void> save(List<DjongQueuedMutation> items) async {
     _items = List<DjongQueuedMutation>.from(items);
   }
 
+  /// Clears all queued mutations from memory.
   @override
   Future<void> clear() async {
     _items = <DjongQueuedMutation>[];
@@ -112,6 +116,7 @@ class DjongFlushResult {
   /// Last error encountered during flushing, if any.
   final Object? lastError;
 
+  /// Creates a [DjongFlushResult] summarizing the outcome of a queue flush.
   const DjongFlushResult({
     required this.succeeded,
     required this.dropped,
@@ -145,6 +150,7 @@ class DjongOfflineQueue {
 
   int _sequence = 0;
 
+  /// Creates a [DjongOfflineQueue] backed by [storage] (defaults to [MemoryQueueStorage]).
   DjongOfflineQueue(
     this.client, {
     DjongQueueStorage? storage,
@@ -259,6 +265,7 @@ class DjongOfflineQueue {
     isFlushing.dispose();
   }
 
+  /// Determines whether [error] is a transient failure that should pause flushing rather than drop the mutation.
   bool _checkTransient(Object error) {
     if (isTransientError != null) {
       return isTransientError!(error);

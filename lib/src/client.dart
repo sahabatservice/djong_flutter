@@ -17,6 +17,7 @@ class DjongException implements Exception {
   /// Optional additional error details from the server or transport layer.
   final Object? details;
 
+  /// Creates a [DjongException] with the given [message] and optional error metadata.
   const DjongException(
     this.message, {
     this.statusCode,
@@ -24,6 +25,7 @@ class DjongException implements Exception {
     this.details,
   });
 
+  /// Returns a formatted string representation of this exception.
   @override
   String toString() {
     final buffer = StringBuffer('DjongException(');
@@ -61,6 +63,7 @@ class DjongConfig {
   /// or return `null` to propagate the unauthorized error.
   final Future<String?> Function()? onUnauthorized;
 
+  /// Creates a [DjongConfig] targeting [baseUrl] with optional timeout, retry, header, and auth hooks.
   const DjongConfig({
     required this.baseUrl,
     this.timeout = const Duration(seconds: 15),
@@ -269,6 +272,7 @@ class DjongClient {
     throw const DjongException('Request failed after retries', code: 'RETRY');
   }
 
+  /// Refreshes the Bearer token via [DjongConfig.onUnauthorized], deduplicating concurrent refresh calls.
   Future<String?> _refreshToken() async {
     final existing = _refreshInFlight;
     if (existing != null) {
@@ -289,6 +293,7 @@ class DjongClient {
     }
   }
 
+  /// Sends a single HTTP request to [uri] with configured headers, body encoding, and timeout.
   Future<_RawHttpResponse> _sendOnce({
     required String method,
     required Uri uri,
@@ -334,6 +339,7 @@ class DjongClient {
     );
   }
 
+  /// Decodes [response] as JSON when applicable and throws [DjongException] for non-2xx status codes.
   dynamic _decodeResponse(_RawHttpResponse response) {
     dynamic parsed;
     if (response.body.isNotEmpty) {
@@ -380,11 +386,13 @@ class DjongClient {
     return parsed;
   }
 
+  /// Returns `true` if [statusCode] represents a transient HTTP error eligible for retry.
   bool _isRetryableStatus(int statusCode) {
     return statusCode == HttpStatus.tooManyRequests ||
         (statusCode >= 500 && statusCode < 600);
   }
 
+  /// Computes the exponential backoff delay for retry [attempt].
   Duration _backoffDelay(int attempt) {
     final multiplier = math.pow(2, attempt).toInt();
     return Duration(
@@ -400,11 +408,13 @@ class DjongClient {
   }
 }
 
+/// Internal container for a completed raw HTTP response.
 class _RawHttpResponse {
   final int statusCode;
   final String body;
   final String? contentType;
 
+  /// Creates a [_RawHttpResponse] with [statusCode], [body], and optional [contentType].
   const _RawHttpResponse({
     required this.statusCode,
     required this.body,

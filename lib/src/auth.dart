@@ -28,6 +28,7 @@ class DjongAuth {
   /// Reactive indicator of an in-flight authentication request.
   final DjongSignal<bool> isLoading = DjongSignal<bool>(false);
 
+  /// Creates a [DjongAuth] manager bound to [client] with configurable RPC action names.
   DjongAuth(
     this.client, {
     this.loginAction = 'auth.login',
@@ -139,6 +140,7 @@ class DjongAuth {
     isLoading.dispose();
   }
 
+  /// Executes [action] while keeping [isLoading] set to `true` for its duration.
   Future<T> _runAuthCall<T>(Future<T> Function() action) async {
     isLoading.value = true;
     try {
@@ -148,6 +150,7 @@ class DjongAuth {
     }
   }
 
+  /// Applies an authentication [response] by updating the client token and [session] unless TOTP is required.
   void _applyAuthResponse(Map<String, dynamic> response) {
     final requiresTotp = response['requiresTotp'] == true ||
         response['requires_totp'] == true;
@@ -163,6 +166,7 @@ class DjongAuth {
     session.value = _extractSession(response);
   }
 
+  /// Extracts a non-empty Bearer token from [response], checking common token keys.
   String? _extractToken(Map<String, dynamic> response) {
     final raw = response['token'] ??
         response['accessToken'] ??
@@ -173,6 +177,7 @@ class DjongAuth {
     return null;
   }
 
+  /// Extracts the session or user payload map from an authentication [response].
   Map<String, dynamic> _extractSession(Map<String, dynamic> response) {
     final user = response['user'];
     if (user is Map<String, dynamic>) {

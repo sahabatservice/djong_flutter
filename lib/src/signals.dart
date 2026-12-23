@@ -8,6 +8,7 @@ class DjongSignal<T> extends ChangeNotifier implements ValueListenable<T> {
   /// Creates a signal initialized with [initialValue].
   DjongSignal(T initialValue) : _value = initialValue;
 
+  /// The current value held by this signal.
   @override
   T get value => _value;
 
@@ -48,9 +49,11 @@ class DjongComputed<T> extends ChangeNotifier implements ValueListenable<T> {
     }
   }
 
+  /// The latest computed value.
   @override
   T get value => _value;
 
+  /// Recomputes the derived value and notifies listeners if it changed.
   void _recompute() {
     if (_disposed) {
       return;
@@ -62,6 +65,7 @@ class DjongComputed<T> extends ChangeNotifier implements ValueListenable<T> {
     }
   }
 
+  /// Removes dependency listeners and disposes this computed signal.
   @override
   void dispose() {
     if (!_disposed) {
@@ -127,6 +131,7 @@ class DjongAsyncState<T> {
     return data(this.data as T);
   }
 
+  /// Compares this state with [other] by loading flag, [data], and [error].
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -136,6 +141,7 @@ class DjongAsyncState<T> {
             other.error == error);
   }
 
+  /// Returns a hash code derived from [isLoading], [data], and [error].
   @override
   int get hashCode => Object.hash(isLoading, data, error);
 }
@@ -151,6 +157,7 @@ class DjongBuilder<T> extends StatelessWidget {
   /// Optional static child subtree passed through to [builder].
   final Widget? child;
 
+  /// Creates a [DjongBuilder] that listens to [signal] and invokes [builder] on updates.
   const DjongBuilder({
     super.key,
     required this.signal,
@@ -158,6 +165,7 @@ class DjongBuilder<T> extends StatelessWidget {
     this.child,
   });
 
+  /// Builds a [ValueListenableBuilder] wired to [signal], [builder], and [child].
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<T>(
