@@ -1,13 +1,17 @@
 import 'dart:async';
 
 import 'package:djong_flutter/djong_flutter.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
+/// Entry point for the minimal djong_flutter example application.
 void main() {
   runApp(const DjongExampleApp());
 }
 
+/// Minimal Flutter example demonstrating [DjongClient], [DjongSignal],
+/// [DjongBuilder], and [DjongLiveStream] using only `package:flutter/widgets.dart`.
 class DjongExampleApp extends StatefulWidget {
+  /// Creates the example application widget.
   const DjongExampleApp({super.key});
 
   @override
@@ -58,44 +62,80 @@ class _DjongExampleAppState extends State<DjongExampleApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return WidgetsApp(
       title: 'djong_flutter Example',
-      home: Scaffold(
-        appBar: AppBar(title: const Text('djong_flutter Example')),
-        body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              DjongBuilder<int>(
-                signal: _counter,
-                builder: (context, value, _) {
-                  return Text(
-                    'Counter: $value',
-                    style: Theme.of(context).textTheme.headlineMedium,
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              DjongBuilder<String>(
-                signal: _lastEvent,
-                builder: (context, eventText, _) {
-                  return Text('Last SSE event: $eventText');
-                },
-              ),
-              const SizedBox(height: 24),
-              ElevatedButton(
-                onPressed: _incrementViaRpc,
-                child: const Text('Call RPC: counter.increment'),
-              ),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: _live.connect,
-                child: const Text('Connect Live Stream'),
-              ),
-            ],
+      color: const Color(0xFF0F172A),
+      builder: (context, _) {
+        return ColoredBox(
+          color: const Color(0xFF0F172A),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                DjongBuilder<int>(
+                  signal: _counter,
+                  builder: (context, value, _) {
+                    return Text(
+                      'Counter: $value',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontSize: 28,
+                        color: Color(0xFFF8FAFC),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                DjongBuilder<String>(
+                  signal: _lastEvent,
+                  builder: (context, eventText, _) {
+                    return Text(
+                      'Last SSE event: $eventText',
+                      textDirection: TextDirection.ltr,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF94A3B8),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 24),
+                GestureDetector(
+                  onTap: _incrementViaRpc,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    color: const Color(0xFF0284C7),
+                    child: const Text(
+                      'Call RPC: counter.increment',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(color: Color(0xFFFFFFFF)),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  onTap: _live.connect,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 12,
+                    ),
+                    color: const Color(0xFF1E293B),
+                    child: const Text(
+                      'Connect Live Stream',
+                      textDirection: TextDirection.ltr,
+                      style: TextStyle(color: Color(0xFFE2E8F0)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
