@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+- Added complete Dartdoc comments across all public classes, constructors, getters, and methods.
+- Hardened HTTP, SSE, and WebSocket header validation to reject CR/LF/NUL injection (`DjongClient.validateHeader`).
+- Hardened RPC action name validation and Bearer token redaction in `DjongException.toString()`.
+- Updated `example/main.dart` to use `package:flutter/widgets.dart` for zero deprecation warnings on Flutter 3.47+.
+
 ## 0.1.0
 
 - Initial release of `djong_flutter` with zero external runtime dependencies.
